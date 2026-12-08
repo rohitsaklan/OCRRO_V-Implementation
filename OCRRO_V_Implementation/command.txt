@@ -1,0 +1,191 @@
+Microsoft Windows [Version 10.0.26200.9711]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Windows\System32>cd\
+
+C:\>lsnrctl status
+
+LSNRCTL for 64-bit Windows: Version 21.0.0.0.0 - Production on 27-OCT-2026 22:29:11
+
+Copyright (c) 1991, 2021, Oracle.  All rights reserved.
+
+Connecting to (DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=10.21.91.96)(PORT=1521)))
+STATUS of the LISTENER
+------------------------
+Alias                     LISTENER
+Version                   TNSLSNR for 64-bit Windows: Version 21.0.0.0.0 - Production
+Start Date                27-OCT-2026 17:58:43
+Uptime                    0 days 4 hr. 30 min. 32 sec
+Trace Level               off
+Security                  ON: Local OS Authentication
+SNMP                      OFF
+Listener Parameter File   C:\Oracle21\homes\OraDB21Home2\network\admin\listener.ora
+Listener Log File         C:\Oracle21\diag\tnslsnr\Rohit\listener\alert\log.xml
+Listening Endpoints Summary...
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcp)(HOST=10.21.91.96)(PORT=1521)))
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=ipc)(PIPENAME=\\.\pipe\EXTPROC1521ipc)))
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcps)(HOST=Rohit)(PORT=5500))(Security=(my_wallet_directory=C:\ORACLE21\admin\ORCLLAB\xdb_wallet))(Presentation=HTTP)(Session=RAW))
+Services Summary...
+Service "973f9644121545eea159dbba91ef7948" has 1 instance(s).
+  Instance "orcllab", status READY, has 2 handler(s) for this service...
+Service "CLRExtProc" has 1 instance(s).
+  Instance "CLRExtProc", status UNKNOWN, has 1 handler(s) for this service...
+Service "ORCLLAB" has 1 instance(s).
+  Instance "orcllab", status READY, has 2 handler(s) for this service...
+Service "ORCLLABXDB" has 1 instance(s).
+  Instance "orcllab", status READY, has 1 handler(s) for this service...
+Service "orclpb1" has 1 instance(s).
+  Instance "orcllab", status READY, has 2 handler(s) for this service...
+The command completed successfully
+
+C:\>netstat -ano | findstr :1521
+  TCP    10.21.91.96:1521       0.0.0.0:0              LISTENING       26788
+  TCP    10.21.91.96:1521       10.21.91.96:52090      ESTABLISHED     26788
+  TCP    10.21.91.96:1521       10.21.91.96:56982      TIME_WAIT       0
+  TCP    10.21.91.96:52090      10.21.91.96:1521       ESTABLISHED     22448
+
+C:\>cd C:\OCRRO_V_Implementation
+
+C:\OCRRO_V_Implementation>type sql\01_create_demo_schema.sql
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE ocrro_orders PURGE';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE ocrro_customers PURGE';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+CREATE TABLE ocrro_customers (
+  customer_id NUMBER PRIMARY KEY,
+  customer_name VARCHAR2(100) NOT NULL,
+  region VARCHAR2(20) NOT NULL,
+  segment VARCHAR2(20) NOT NULL
+);
+CREATE TABLE ocrro_orders (
+  order_id NUMBER PRIMARY KEY,
+  customer_id NUMBER NOT NULL REFERENCES ocrro_customers(customer_id),
+  order_date DATE NOT NULL,
+  status VARCHAR2(12) NOT NULL,
+  amount NUMBER(12,2) NOT NULL
+);
+CREATE INDEX idx_ocrro_orders_date ON ocrro_orders(order_date);
+CREATE INDEX idx_ocrro_orders_customer ON ocrro_orders(customer_id);
+CREATE INDEX idx_ocrro_customers_region ON ocrro_customers(region);
+
+C:\OCRRO_V_Implementation>notepad C:\OCRRO_V_Implementation\run_sql_file.py
+
+C:\OCRRO_V_Implementation>python run_sql_file.py
+Executing statement 1...
+Executing statement 2...
+Executing statement 3...
+Executing statement 4...
+Executing statement 5...
+Executing statement 6...
+Executing statement 7...
+Schema script executed successfully.
+
+C:\OCRRO_V_Implementation>python verify_tables.py
+C:\Users\OracleTest\AppData\Local\Python\pythoncore-3.15-64\python.exe: can't open file 'C:\\OCRRO_V_Implementation\\verify_tables.py': [Errno 2] No such file or directory
+
+C:\OCRRO_V_Implementation>notepad C:\OCRRO_V_Implementation\verify_tables.py
+
+C:\OCRRO_V_Implementation>python verify_tables.py
+OCRRO_CUSTOMERS
+OCRRO_ORDERS
+Both benchmark tables verified.
+
+C:\OCRRO_V_Implementation>type sql\02_load_demo_data.sql
+-- Demo data only. Generates 2,000 customers and 100,000 orders.
+-- Run while connected as OCRRO_TEST. Re-running truncates and reloads.
+TRUNCATE TABLE ocrro_orders;
+TRUNCATE TABLE ocrro_customers;
+INSERT INTO ocrro_customers(customer_id, customer_name, region, segment)
+SELECT level,
+       'Customer_' || TO_CHAR(level),
+       CASE MOD(level, 5) WHEN 0 THEN 'NORTH' WHEN 1 THEN 'SOUTH'
+            WHEN 2 THEN 'EAST' WHEN 3 THEN 'WEST' ELSE 'CENTRAL' END,
+       CASE MOD(level, 3) WHEN 0 THEN 'SMALL' WHEN 1 THEN 'MEDIUM' ELSE 'LARGE' END
+FROM dual CONNECT BY level <= 2000;
+INSERT INTO ocrro_orders(order_id, customer_id, order_date, status, amount)
+SELECT level,
+       MOD(level * 37, 2000) + 1,
+       DATE '2022-01-01' + MOD(level * 13, 1460),
+       CASE MOD(level, 4) WHEN 0 THEN 'NEW' WHEN 1 THEN 'SHIPPED'
+            WHEN 2 THEN 'CLOSED' ELSE 'CANCELLED' END,
+       ROUND(MOD(level * 7919, 100000) / 100, 2)
+FROM dual CONNECT BY level <= 100000;
+COMMIT;
+BEGIN
+  DBMS_STATS.GATHER_TABLE_STATS(USER, 'OCRRO_CUSTOMERS', cascade => TRUE);
+  DBMS_STATS.GATHER_TABLE_STATS(USER, 'OCRRO_ORDERS', cascade => TRUE);
+END;
+/
+
+C:\OCRRO_V_Implementation>notepad C:\OCRRO_V_Implementation\load_demo_data.py
+
+C:\OCRRO_V_Implementation>python load_demo_data.py
+Executing statement 1...
+Executing statement 2...
+Executing statement 3...
+Executing statement 4...
+Executing statement 5...
+Executing statement 6...
+Traceback (most recent call last):
+  File "C:\OCRRO_V_Implementation\load_demo_data.py", line 41, in <module>
+    cur.execute(statement)
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\OracleTest\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\oracledb\cursor.py", line 898, in wrapped_f
+    return self._connection._impl.process_sync_operation(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self, f.__name__, args, kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "src/oracledb/impl/base/connection.pyx", line 452, in oracledb.base_impl.BaseConnImpl.process_sync_operation
+  File "src/oracledb/impl/base/connection.pyx", line 448, in oracledb.base_impl.BaseConnImpl.process_sync_operation
+  File "C:\Users\OracleTest\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\oracledb\cursor.py", line 211, in _execute
+    yield from impl.execute(self)
+  File "src/oracledb/impl/thin/cursor.pyx", line 295, in execute
+  File "src/oracledb/impl/base/connection.pyx", line 443, in oracledb.base_impl.BaseConnImpl.process_sync_operation
+  File "src/oracledb/impl/thin/connection.pyx", line 655, in oracledb.thin_impl.ThinConnImpl._process_sync_operation_sub_op
+  File "src/oracledb/impl/thin/protocol.pyx", line 259, in oracledb.thin_impl.Protocol._process_single_message
+  File "src/oracledb/impl/thin/protocol.pyx", line 260, in oracledb.thin_impl.Protocol._process_single_message
+  File "src/oracledb/impl/thin/protocol.pyx", line 250, in oracledb.thin_impl.Protocol._process_round_trip
+  File "src/oracledb/impl/thin/protocol.pyx", line 246, in oracledb.thin_impl.Protocol._process_round_trip
+  File "src/oracledb/impl/thin/protocol.pyx", line 234, in oracledb.thin_impl.Protocol._process_message
+  File "src/oracledb/impl/thin/messages/base.pyx", line 104, in oracledb.thin_impl.Message._check_and_raise_exception
+oracledb.exceptions.DatabaseError: ORA-06550: line 2, column 73:
+PLS-00103: Encountered the symbol "end-of-file" when expecting one of the following:
+
+   := . ( % ;
+Help: https://docs.oracle.com/error-help/db/ora-06550/
+
+C:\OCRRO_V_Implementation>notepad C:\OCRRO_V_Implementation\load_demo_data.py
+
+C:\OCRRO_V_Implementation>notepad C:\OCRRO_V_Implementation\load_demo_data.py
+
+C:\OCRRO_V_Implementation>python load_demo_data.py
+Step 1: Clearing demo tables...
+Step 2: Loading 2,000 customers...
+Customers inserted: 2000
+Step 3: Loading 100,000 orders...
+Orders inserted: 100000
+Data committed successfully.
+Step 4: Gathering optimizer statistics...
+Optimizer statistics gathered successfully.
+Demo data loading completed.
+
+C:\OCRRO_V_Implementation>python verify_data.py
+C:\Users\OracleTest\AppData\Local\Python\pythoncore-3.15-64\python.exe: can't open file 'C:\\OCRRO_V_Implementation\\verify_data.py': [Errno 2] No such file or directory
+
+C:\OCRRO_V_Implementation>notepad C:\OCRRO_V_Implementation\verify_data.py
+
+C:\OCRRO_V_Implementation>notepad C:\OCRRO_V_Implementation\verify_data.py
+
+C:\OCRRO_V_Implementation>python verify_data.py
+OCRRO_CUSTOMERS: 2,000 rows
+OCRRO_ORDERS: 100,000 rows
+
+C:\OCRRO_V_Implementation>

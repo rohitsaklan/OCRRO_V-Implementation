@@ -1,0 +1,30 @@
+{
+  "run_id": "20261029T165726Z",
+  "started_utc": "2026-10-29T16:57:26.877177+00:00",
+  "finished_utc": "2026-10-29T16:58:10.569436+00:00",
+  "warmups_per_variant": 5,
+  "measured_repetitions_per_variant": 30,
+  "variant_count": 6,
+  "expected_measured_executions": 180,
+  "actual_measured_executions": 180,
+  "execution_order": "randomized each round",
+  "random_seed": 20261029,
+  "cache_policy": "normal database cache; no cache flushing; preflight and warm-up executions performed",
+  "query_result_equivalence": "PASS",
+  "result_comparison": "complete order-independent result comparison against each query's CBO output, repeated for every measured execution",
+  "timing_definition": "Python wall-clock time from before execute() until fetchall() completes; plan retrieval is excluded",
+  "plan_statistics": "DBMS_XPLAN.DISPLAY_CURSOR('ALLSTATS LAST +PREDICATE') captured after each measured execution",
+  "confidence_interval": "95% percentile-bootstrap interval for the median, 5000 resamples; deterministic bootstrap seed",
+  "notes": [
+    "No original baseline file was overwritten.",
+    "Oracle may ignore or transform hints; use recorded plan hashes and plan text to verify actual plans.",
+    "Normal cache policy does not guarantee an identical cache state for every run.",
+    "Bootstrap confidence intervals describe observed run variability and do not establish generalization to other workloads."
+  ],
+  "files": {
+    "raw_runs": "C:\\OCRRO_V_Implementation\\results\\raw_runs_randomized_30.csv",
+    "summary": "C:\\OCRRO_V_Implementation\\results\\summary_randomized_30.csv",
+    "runtime_plan_runs": "C:\\OCRRO_V_Implementation\\results\\runtime_plan_runs_randomized_30.csv",
+    "runtime_execution_plans": "C:\\OCRRO_V_Implementation\\results\\runtime_execution_plans_randomized_30.txt"
+  }
+}

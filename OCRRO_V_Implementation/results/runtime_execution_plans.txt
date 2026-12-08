@@ -1,0 +1,232 @@
+
+====================================================================================================
+Q1_region_date_aggregate | CBO
+Timestamp UTC: 2026-10-29T16:46:49.289677+00:00
+SQL ID: d2thxq5jtmpxc
+Child number: 0
+Plan hash: 3366263421
+Elapsed ms: 26.0526
+Rows returned: 5
+====================================================================================================
+SQL_ID  d2thxq5jtmpxc, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ c.region, COUNT(*) AS order_count, 
+SUM(o.amount) AS total_amount FROM ocrro_orders o JOIN ocrro_customers 
+c ON c.customer_id=o.customer_id WHERE o.order_date >= DATE 
+'2024-01-01'   AND o.order_date < DATE '2025-01-01' GROUP BY c.region 
+/* OCRROV_RUNTIME_Q1_region_date_aggregate_CBO */
+ 
+Plan hash value: 3366263421
+ 
+----------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation           | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+----------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT    |                 |      1 |        |      5 |00:00:00.02 |     514 |       |       |          |
+|   1 |  HASH GROUP BY      |                 |      1 |      5 |      5 |00:00:00.02 |     514 |  1107K|  1107K|          |
+|*  2 |   HASH JOIN         |                 |      1 |  25154 |  25056 |00:00:00.02 |     514 |  1856K|  1856K| 1701K (0)|
+|   3 |    TABLE ACCESS FULL| OCRRO_CUSTOMERS |      1 |   2000 |   2000 |00:00:00.01 |      15 |       |       |          |
+|*  4 |    TABLE ACCESS FULL| OCRRO_ORDERS    |      1 |  25154 |  25056 |00:00:00.01 |     499 |       |       |          |
+----------------------------------------------------------------------------------------------------------------------------
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   2 - access("C"."CUSTOMER_ID"="O"."CUSTOMER_ID")
+   4 - filter(("O"."ORDER_DATE">=TO_DATE(' 2024-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND 
+              "O"."ORDER_DATE"<TO_DATE(' 2025-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss')))
+ 
+
+====================================================================================================
+Q1_region_date_aggregate | INDEX_CANDIDATE
+Timestamp UTC: 2026-10-29T16:46:49.558586+00:00
+SQL ID: dnuv70wmczwfj
+Child number: 0
+Plan hash: 3169599009
+Elapsed ms: 129.2312
+Rows returned: 5
+====================================================================================================
+SQL_ID  dnuv70wmczwfj, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS INDEX(o IDX_OCRRO_ORDERS_DATE) */ 
+c.region, COUNT(*) AS order_count, SUM(o.amount) AS total_amount FROM 
+ocrro_orders o JOIN ocrro_customers c ON c.customer_id=o.customer_id 
+WHERE o.order_date >= DATE '2024-01-01'   AND o.order_date < DATE 
+'2025-01-01' GROUP BY c.region /* OCRROV_RUNTIME_Q1_region_date_aggregat
+e_INDEX_CANDIDATE */
+ 
+Plan hash value: 3169599009
+ 
+----------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                             | Name                  | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+----------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                      |                       |      1 |        |      5 |00:00:00.12 |   25140 |       |       |          |
+|   1 |  HASH GROUP BY                        |                       |      1 |      5 |      5 |00:00:00.12 |   25140 |  1107K|  1107K|          |
+|*  2 |   HASH JOIN                           |                       |      1 |  25154 |  25056 |00:00:00.13 |   25140 |  1856K|  1856K| 1523K (0)|
+|   3 |    TABLE ACCESS FULL                  | OCRRO_CUSTOMERS       |      1 |   2000 |   2000 |00:00:00.01 |      15 |       |       |          |
+|   4 |    TABLE ACCESS BY INDEX ROWID BATCHED| OCRRO_ORDERS          |      1 |  25154 |  25056 |00:00:00.10 |   25125 |       |       |          |
+|*  5 |     INDEX RANGE SCAN                  | IDX_OCRRO_ORDERS_DATE |      1 |  25154 |  25056 |00:00:00.01 |      69 |       |       |          |
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   2 - access("C"."CUSTOMER_ID"="O"."CUSTOMER_ID")
+   5 - access("O"."ORDER_DATE">=TO_DATE(' 2024-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND "O"."ORDER_DATE"<TO_DATE(' 2025-01-01 
+              00:00:00', 'syyyy-mm-dd hh24:mi:ss'))
+ 
+
+====================================================================================================
+Q1_region_date_aggregate | FULL_SCAN_CANDIDATE
+Timestamp UTC: 2026-10-29T16:46:49.866068+00:00
+SQL ID: 769x7kgxgkk6r
+Child number: 0
+Plan hash: 3366263421
+Elapsed ms: 33.4064
+Rows returned: 5
+====================================================================================================
+SQL_ID  769x7kgxgkk6r, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS FULL(o) USE_HASH(c) */ c.region, 
+COUNT(*) AS order_count, SUM(o.amount) AS total_amount FROM 
+ocrro_orders o JOIN ocrro_customers c ON c.customer_id=o.customer_id 
+WHERE o.order_date >= DATE '2024-01-01'   AND o.order_date < DATE 
+'2025-01-01' GROUP BY c.region /* OCRROV_RUNTIME_Q1_region_date_aggregat
+e_FULL_SCAN_CANDIDATE */
+ 
+Plan hash value: 3366263421
+ 
+----------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation           | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+----------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT    |                 |      1 |        |      5 |00:00:00.02 |     514 |       |       |          |
+|   1 |  HASH GROUP BY      |                 |      1 |      5 |      5 |00:00:00.02 |     514 |  1107K|  1107K|          |
+|*  2 |   HASH JOIN         |                 |      1 |  25154 |  25056 |00:00:00.01 |     514 |  1856K|  1856K| 1590K (0)|
+|   3 |    TABLE ACCESS FULL| OCRRO_CUSTOMERS |      1 |   2000 |   2000 |00:00:00.01 |      15 |       |       |          |
+|*  4 |    TABLE ACCESS FULL| OCRRO_ORDERS    |      1 |  25154 |  25056 |00:00:00.01 |     499 |       |       |          |
+----------------------------------------------------------------------------------------------------------------------------
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   2 - access("C"."CUSTOMER_ID"="O"."CUSTOMER_ID")
+   4 - filter(("O"."ORDER_DATE">=TO_DATE(' 2024-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND 
+              "O"."ORDER_DATE"<TO_DATE(' 2025-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss')))
+ 
+
+====================================================================================================
+Q2_customer_segment | CBO
+Timestamp UTC: 2026-10-29T16:46:50.080634+00:00
+SQL ID: 4156bvq1q1nn7
+Child number: 0
+Plan hash: 3366263421
+Elapsed ms: 48.9813
+Rows returned: 3
+====================================================================================================
+SQL_ID  4156bvq1q1nn7, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ c.segment, COUNT(*) AS 
+order_count, SUM(o.amount) AS total_amount FROM ocrro_customers c JOIN 
+ocrro_orders o ON o.customer_id=c.customer_id WHERE c.region = 'NORTH' 
+AND o.status IN ('SHIPPED','CLOSED') GROUP BY c.segment /* 
+OCRROV_RUNTIME_Q2_customer_segment_CBO */
+ 
+Plan hash value: 3366263421
+ 
+----------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation           | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+----------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT    |                 |      1 |        |      3 |00:00:00.04 |     514 |       |       |          |
+|   1 |  HASH GROUP BY      |                 |      1 |      3 |      3 |00:00:00.04 |     514 |  1048K|  1048K|          |
+|*  2 |   HASH JOIN         |                 |      1 |  10000 |  10000 |00:00:00.04 |     514 |  1695K|  1695K| 1328K (0)|
+|*  3 |    TABLE ACCESS FULL| OCRRO_CUSTOMERS |      1 |    400 |    400 |00:00:00.01 |      15 |       |       |          |
+|*  4 |    TABLE ACCESS FULL| OCRRO_ORDERS    |      1 |  50000 |  50000 |00:00:00.02 |     499 |       |       |          |
+----------------------------------------------------------------------------------------------------------------------------
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   2 - access("O"."CUSTOMER_ID"="C"."CUSTOMER_ID")
+   3 - filter("C"."REGION"='NORTH')
+   4 - filter(("O"."STATUS"='CLOSED' OR "O"."STATUS"='SHIPPED'))
+ 
+Note
+-----
+   - this is an adaptive plan
+ 
+
+====================================================================================================
+Q2_customer_segment | NESTED_LOOP_CANDIDATE
+Timestamp UTC: 2026-10-29T16:46:50.322412+00:00
+SQL ID: dgs9jm2nb6hrw
+Child number: 0
+Plan hash: 4293507960
+Elapsed ms: 116.0677
+Rows returned: 3
+====================================================================================================
+SQL_ID  dgs9jm2nb6hrw, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS USE_NL(o) INDEX(o 
+IDX_OCRRO_ORDERS_CUSTOMER) */ c.segment, COUNT(*) AS order_count, 
+SUM(o.amount) AS total_amount FROM ocrro_customers c JOIN ocrro_orders 
+o ON o.customer_id=c.customer_id WHERE c.region = 'NORTH' AND o.status 
+IN ('SHIPPED','CLOSED') GROUP BY c.segment /* 
+OCRROV_RUNTIME_Q2_customer_segment_NESTED_LOOP_CANDIDATE */
+ 
+Plan hash value: 4293507960
+ 
+---------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                     | Name                      | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+---------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT              |                           |      1 |        |      3 |00:00:00.11 |   20475 |
+|   1 |  HASH GROUP BY                |                           |      1 |      3 |      3 |00:00:00.11 |   20475 |
+|   2 |   NESTED LOOPS                |                           |      1 |  10000 |  10000 |00:00:00.21 |   20475 |
+|   3 |    NESTED LOOPS               |                           |      1 |  20000 |  20000 |00:00:00.02 |     475 |
+|*  4 |     TABLE ACCESS FULL         | OCRRO_CUSTOMERS           |      1 |    400 |    400 |00:00:00.01 |      15 |
+|*  5 |     INDEX RANGE SCAN          | IDX_OCRRO_ORDERS_CUSTOMER |    400 |     50 |  20000 |00:00:00.01 |     460 |
+|*  6 |    TABLE ACCESS BY INDEX ROWID| OCRRO_ORDERS              |  20000 |     25 |  10000 |00:00:00.08 |   20000 |
+---------------------------------------------------------------------------------------------------------------------
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   4 - filter("C"."REGION"='NORTH')
+   5 - access("O"."CUSTOMER_ID"="C"."CUSTOMER_ID")
+   6 - filter(("O"."STATUS"='CLOSED' OR "O"."STATUS"='SHIPPED'))
+ 
+
+====================================================================================================
+Q2_customer_segment | HASH_JOIN_CANDIDATE
+Timestamp UTC: 2026-10-29T16:46:50.607489+00:00
+SQL ID: 62p90v7g16p9b
+Child number: 0
+Plan hash: 3366263421
+Elapsed ms: 36.9289
+Rows returned: 3
+====================================================================================================
+SQL_ID  62p90v7g16p9b, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS USE_HASH(o) FULL(o) */ c.segment, 
+COUNT(*) AS order_count, SUM(o.amount) AS total_amount FROM 
+ocrro_customers c JOIN ocrro_orders o ON o.customer_id=c.customer_id 
+WHERE c.region = 'NORTH' AND o.status IN ('SHIPPED','CLOSED') GROUP BY 
+c.segment /* OCRROV_RUNTIME_Q2_customer_segment_HASH_JOIN_CANDIDATE */
+ 
+Plan hash value: 3366263421
+ 
+----------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation           | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+----------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT    |                 |      1 |        |      3 |00:00:00.03 |     514 |       |       |          |
+|   1 |  HASH GROUP BY      |                 |      1 |      3 |      3 |00:00:00.03 |     514 |  1048K|  1048K|          |
+|*  2 |   HASH JOIN         |                 |      1 |  10000 |  10000 |00:00:00.02 |     514 |  1797K|  1797K| 1610K (0)|
+|*  3 |    TABLE ACCESS FULL| OCRRO_CUSTOMERS |      1 |    400 |    400 |00:00:00.01 |      15 |       |       |          |
+|*  4 |    TABLE ACCESS FULL| OCRRO_ORDERS    |      1 |  50000 |  50000 |00:00:00.01 |     499 |       |       |          |
+----------------------------------------------------------------------------------------------------------------------------
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   2 - access("O"."CUSTOMER_ID"="C"."CUSTOMER_ID")
+   3 - filter("C"."REGION"='NORTH')
+   4 - filter(("O"."STATUS"='CLOSED' OR "O"."STATUS"='SHIPPED'))
+ 

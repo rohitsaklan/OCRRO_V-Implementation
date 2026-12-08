@@ -1,0 +1,10 @@
+{
+  "generated_utc": "2026-10-29T16:23:32.581985+00:00",
+  "python": "3.15.2",
+  "oracledb_driver": "26.1.0",
+  "dsn": "localhost:1521/orclpb1",
+  "repetitions": 10,
+  "warmups": 2,
+  "query_count": 2,
+  "note": "Record OS/hardware/Oracle edition and plan evidence manually."
+}

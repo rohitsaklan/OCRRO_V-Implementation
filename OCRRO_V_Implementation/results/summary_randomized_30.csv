@@ -1,0 +1,7 @@
+﻿query,variant,n,median_ms,mean_ms,stddev_ms,p95_ms,median_bootstrap_95ci_low_ms,median_bootstrap_95ci_high_ms,confidence_method
+Q1_region_date_aggregate,CBO,30,16.02915,16.072673,3.522856,20.356695,13.78085,18.348,"percentile bootstrap, 5000 resamples"
+Q1_region_date_aggregate,FULL_SCAN_CANDIDATE,30,16.04725,15.552743,3.801522,20.50592,13.24045,18.27805,"percentile bootstrap, 5000 resamples"
+Q1_region_date_aggregate,INDEX_CANDIDATE,30,109.88705,105.46895,13.745429,120.274985,104.3923,113.363702,"percentile bootstrap, 5000 resamples"
+Q2_customer_segment,CBO,30,34.8903,34.521527,5.489853,40.91481,33.2328,38.3123,"percentile bootstrap, 5000 resamples"
+Q2_customer_segment,HASH_JOIN_CANDIDATE,30,23.44055,22.118277,4.189502,27.255675,19.8293,24.6009,"percentile bootstrap, 5000 resamples"
+Q2_customer_segment,NESTED_LOOP_CANDIDATE,30,111.45995,109.23353,12.091207,120.88953,107.3631,116.1932,"percentile bootstrap, 5000 resamples"

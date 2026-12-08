@@ -1,0 +1,7 @@
+﻿query_id,variant,sql_id,child_number,plan_hash_value,cbo_plan_hash_value,same_plan_hash_as_cbo,result_row_count,total_buffer_gets,plan_operation_count,status
+Q1_region_date_aggregate,CBO,d1rr6xfb03gg4,0,3366263421,3366263421,True,5,514,5,OK
+Q1_region_date_aggregate,INDEX_CANDIDATE,3zvw859t30txx,0,3169599009,3366263421,False,5,25140,6,OK
+Q1_region_date_aggregate,FULL_SCAN_CANDIDATE,a0yc42qbybq0t,0,3366263421,3366263421,True,5,514,5,OK
+Q2_customer_segment,CBO,9g39r6rquf5tx,0,3366263421,3366263421,True,3,514,10,OK
+Q2_customer_segment,NESTED_LOOP_CANDIDATE,45y4arr3xy9nr,0,4293507960,3366263421,False,3,20475,7,OK
+Q2_customer_segment,HASH_JOIN_CANDIDATE,6y0cv9jyavuc4,0,3366263421,3366263421,True,3,514,5,OK

@@ -1,0 +1,19 @@
+import oracledb
+from config import ORACLE_USER, ORACLE_PASSWORD, ORACLE_DSN
+
+# Initialize Thick mode before creating any connections.
+oracledb.init_oracle_client(
+    lib_dir=r"C:\oraclexe\app\oracle\product\10.2.0\server\bin"
+)
+
+def connect():
+    if not ORACLE_USER or not ORACLE_PASSWORD:
+        raise RuntimeError(
+            "Set ORACLE_USER and ORACLE_PASSWORD environment variables."
+        )
+
+    return oracledb.connect(
+        user=ORACLE_USER,
+        password=ORACLE_PASSWORD,
+        dsn=ORACLE_DSN
+    )

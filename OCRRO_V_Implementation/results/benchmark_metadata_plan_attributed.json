@@ -1,0 +1,11 @@
+{
+  "generated_utc": "2026-10-29T16:40:48.258095+00:00",
+  "python": "3.15.2",
+  "oracledb_driver": "26.1.0",
+  "dsn": "localhost:1521/orclpb1",
+  "repetitions": 3,
+  "warmups": 1,
+  "query_count": 2,
+  "plan_attribution": "SQL ID and plan hash looked up in V$SQL using a stable query-variant comment marker. Plan lookup occurs outside the measured execute-and-fetch interval.",
+  "caution": "Wall-clock timings include execute and fetchall. They do not measure database CPU time or per-execution logical reads. Record hardware and database conditions separately."
+}

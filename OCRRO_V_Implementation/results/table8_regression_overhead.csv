@@ -1,0 +1,7 @@
+query_id,variant,n,regression_threshold_pct,regression_rate_pct,median_ms,p95_ms,measurement_overhead_ms
+Q1_region_date_aggregate,CBO,10,10,0.0,18.6761,20.2938,
+Q1_region_date_aggregate,FULL_SCAN_CANDIDATE,10,10,0.0,17.8053,20.4409,
+Q1_region_date_aggregate,INDEX_CANDIDATE,10,10,100.0,92.1069,96.9684,
+Q2_customer_segment,CBO,10,10,20.0,25.6743,29.7354,
+Q2_customer_segment,HASH_JOIN_CANDIDATE,10,10,0.0,22.7263,25.3591,
+Q2_customer_segment,NESTED_LOOP_CANDIDATE,10,10,100.0,82.0783,83.6924,

@@ -1,0 +1,7 @@
+timestamp_utc,query_id,variant,sql_id,child_number,plan_hash_value,elapsed_ms,row_count,status,error
+2026-10-29T16:46:49.289677+00:00,Q1_region_date_aggregate,CBO,d2thxq5jtmpxc,0,3366263421,26.0526,5,OK,
+2026-10-29T16:46:49.558586+00:00,Q1_region_date_aggregate,INDEX_CANDIDATE,dnuv70wmczwfj,0,3169599009,129.2312,5,OK,
+2026-10-29T16:46:49.866068+00:00,Q1_region_date_aggregate,FULL_SCAN_CANDIDATE,769x7kgxgkk6r,0,3366263421,33.4064,5,OK,
+2026-10-29T16:46:50.080634+00:00,Q2_customer_segment,CBO,4156bvq1q1nn7,0,3366263421,48.9813,3,OK,
+2026-10-29T16:46:50.322412+00:00,Q2_customer_segment,NESTED_LOOP_CANDIDATE,dgs9jm2nb6hrw,0,4293507960,116.0677,3,OK,
+2026-10-29T16:46:50.607489+00:00,Q2_customer_segment,HASH_JOIN_CANDIDATE,62p90v7g16p9b,0,3366263421,36.9289,3,OK,

@@ -1,0 +1,7 @@
+query_id,variant,n,median_ms,iqr_ms,p95_ms,improvement_vs_CBO_pct
+Q1_region_date_aggregate,CBO,10,18.6761,3.4801,20.2938,0.0
+Q1_region_date_aggregate,FULL_SCAN_CANDIDATE,10,17.8053,3.0549,20.4409,4.663
+Q1_region_date_aggregate,INDEX_CANDIDATE,10,92.1069,3.0982,96.9684,-393.182
+Q2_customer_segment,CBO,10,25.6743,3.4887,29.7354,0.0
+Q2_customer_segment,HASH_JOIN_CANDIDATE,10,22.7263,1.363,25.3591,11.482
+Q2_customer_segment,NESTED_LOOP_CANDIDATE,10,82.0783,2.9858,83.6924,-219.691

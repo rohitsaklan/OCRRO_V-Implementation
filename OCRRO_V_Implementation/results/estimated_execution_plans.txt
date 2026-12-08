@@ -1,0 +1,150 @@
+
+========================================================================
+Query: Q1_region_date_aggregate
+Variant: CBO
+Statement ID: Q1_REGION_DATE_AGGREGATE_CBO
+========================================================================
+Plan hash value: 3366263421
+ 
+-----------------------------------------------
+| Id  | Operation           | Name            |
+-----------------------------------------------
+|   0 | SELECT STATEMENT    |                 |
+|   1 |  HASH GROUP BY      |                 |
+|*  2 |   HASH JOIN         |                 |
+|   3 |    TABLE ACCESS FULL| OCRRO_CUSTOMERS |
+|*  4 |    TABLE ACCESS FULL| OCRRO_ORDERS    |
+-----------------------------------------------
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   2 - access("C"."CUSTOMER_ID"="O"."CUSTOMER_ID")
+   4 - filter("O"."ORDER_DATE">=TO_DATE(' 2024-01-01 00:00:00', 
+              'syyyy-mm-dd hh24:mi:ss') AND "O"."ORDER_DATE"<TO_DATE(' 2025-01-01 
+              00:00:00', 'syyyy-mm-dd hh24:mi:ss'))
+
+========================================================================
+Query: Q1_region_date_aggregate
+Variant: INDEX_CANDIDATE
+Statement ID: Q1_REGION_DATE_AGGREGATE_INDEX
+========================================================================
+Plan hash value: 3169599009
+ 
+-----------------------------------------------------------------------
+| Id  | Operation                             | Name                  |
+-----------------------------------------------------------------------
+|   0 | SELECT STATEMENT                      |                       |
+|   1 |  HASH GROUP BY                        |                       |
+|*  2 |   HASH JOIN                           |                       |
+|   3 |    TABLE ACCESS FULL                  | OCRRO_CUSTOMERS       |
+|   4 |    TABLE ACCESS BY INDEX ROWID BATCHED| OCRRO_ORDERS          |
+|*  5 |     INDEX RANGE SCAN                  | IDX_OCRRO_ORDERS_DATE |
+-----------------------------------------------------------------------
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   2 - access("C"."CUSTOMER_ID"="O"."CUSTOMER_ID")
+   5 - access("O"."ORDER_DATE">=TO_DATE(' 2024-01-01 00:00:00', 
+              'syyyy-mm-dd hh24:mi:ss') AND "O"."ORDER_DATE"<TO_DATE(' 2025-01-01 
+              00:00:00', 'syyyy-mm-dd hh24:mi:ss'))
+
+========================================================================
+Query: Q1_region_date_aggregate
+Variant: FULL_SCAN_CANDIDATE
+Statement ID: Q1_REGION_DATE_AGGREGATE_FULL_
+========================================================================
+Plan hash value: 3366263421
+ 
+-----------------------------------------------
+| Id  | Operation           | Name            |
+-----------------------------------------------
+|   0 | SELECT STATEMENT    |                 |
+|   1 |  HASH GROUP BY      |                 |
+|*  2 |   HASH JOIN         |                 |
+|   3 |    TABLE ACCESS FULL| OCRRO_CUSTOMERS |
+|*  4 |    TABLE ACCESS FULL| OCRRO_ORDERS    |
+-----------------------------------------------
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   2 - access("C"."CUSTOMER_ID"="O"."CUSTOMER_ID")
+   4 - filter("O"."ORDER_DATE">=TO_DATE(' 2024-01-01 00:00:00', 
+              'syyyy-mm-dd hh24:mi:ss') AND "O"."ORDER_DATE"<TO_DATE(' 2025-01-01 
+              00:00:00', 'syyyy-mm-dd hh24:mi:ss'))
+
+========================================================================
+Query: Q2_customer_segment
+Variant: CBO
+Statement ID: Q2_CUSTOMER_SEGMENT_CBO
+========================================================================
+Plan hash value: 3366263421
+ 
+-----------------------------------------------
+| Id  | Operation           | Name            |
+-----------------------------------------------
+|   0 | SELECT STATEMENT    |                 |
+|   1 |  HASH GROUP BY      |                 |
+|*  2 |   HASH JOIN         |                 |
+|*  3 |    TABLE ACCESS FULL| OCRRO_CUSTOMERS |
+|*  4 |    TABLE ACCESS FULL| OCRRO_ORDERS    |
+-----------------------------------------------
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   2 - access("O"."CUSTOMER_ID"="C"."CUSTOMER_ID")
+   3 - filter("C"."REGION"='NORTH')
+   4 - filter("O"."STATUS"='CLOSED' OR "O"."STATUS"='SHIPPED')
+
+========================================================================
+Query: Q2_customer_segment
+Variant: NESTED_LOOP_CANDIDATE
+Statement ID: Q2_CUSTOMER_SEGMENT_NESTED_LOO
+========================================================================
+Plan hash value: 4293507960
+ 
+-------------------------------------------------------------------
+| Id  | Operation                     | Name                      |
+-------------------------------------------------------------------
+|   0 | SELECT STATEMENT              |                           |
+|   1 |  HASH GROUP BY                |                           |
+|   2 |   NESTED LOOPS                |                           |
+|   3 |    NESTED LOOPS               |                           |
+|*  4 |     TABLE ACCESS FULL         | OCRRO_CUSTOMERS           |
+|*  5 |     INDEX RANGE SCAN          | IDX_OCRRO_ORDERS_CUSTOMER |
+|*  6 |    TABLE ACCESS BY INDEX ROWID| OCRRO_ORDERS              |
+-------------------------------------------------------------------
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   4 - filter("C"."REGION"='NORTH')
+   5 - access("O"."CUSTOMER_ID"="C"."CUSTOMER_ID")
+   6 - filter("O"."STATUS"='CLOSED' OR "O"."STATUS"='SHIPPED')
+
+========================================================================
+Query: Q2_customer_segment
+Variant: HASH_JOIN_CANDIDATE
+Statement ID: Q2_CUSTOMER_SEGMENT_HASH_JOIN_
+========================================================================
+Plan hash value: 3366263421
+ 
+-----------------------------------------------
+| Id  | Operation           | Name            |
+-----------------------------------------------
+|   0 | SELECT STATEMENT    |                 |
+|   1 |  HASH GROUP BY      |                 |
+|*  2 |   HASH JOIN         |                 |
+|*  3 |    TABLE ACCESS FULL| OCRRO_CUSTOMERS |
+|*  4 |    TABLE ACCESS FULL| OCRRO_ORDERS    |
+-----------------------------------------------
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   2 - access("O"."CUSTOMER_ID"="C"."CUSTOMER_ID")
+   3 - filter("C"."REGION"='NORTH')
+   4 - filter("O"."STATUS"='CLOSED' OR "O"."STATUS"='SHIPPED')

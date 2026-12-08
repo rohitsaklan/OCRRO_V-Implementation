@@ -1,0 +1,62 @@
+
+================================================================================
+Q1_CBO | SQL_ID=6yxnuut0hn1ar
+================================================================================
+(0, 3366263421, 0, 'SELECT STATEMENT', None, None, None, None, 145)
+(0, 3366263421, 1, 'HASH', 'GROUP BY', None, None, 5, 145)
+(0, 3366263421, 2, 'HASH JOIN', None, None, None, 25154, 143)
+(0, 3366263421, 3, 'TABLE ACCESS', 'FULL', 'OCRRO_TEST', 'OCRRO_CUSTOMERS', 2000, 5)
+(0, 3366263421, 4, 'TABLE ACCESS', 'FULL', 'OCRRO_TEST', 'OCRRO_ORDERS', 25154, 138)
+
+================================================================================
+Q1_INDEX | SQL_ID=fa0n3kpktqj50
+================================================================================
+(0, 3169599009, 0, 'SELECT STATEMENT', None, None, None, None, 25247)
+(0, 3169599009, 1, 'HASH', 'GROUP BY', None, None, 5, 25247)
+(0, 3169599009, 2, 'HASH JOIN', None, None, None, 25154, 25245)
+(0, 3169599009, 3, 'TABLE ACCESS', 'FULL', 'OCRRO_TEST', 'OCRRO_CUSTOMERS', 2000, 5)
+(0, 3169599009, 4, 'TABLE ACCESS', 'BY INDEX ROWID BATCHED', 'OCRRO_TEST', 'OCRRO_ORDERS', 25154, 25240)
+(0, 3169599009, 5, 'INDEX', 'RANGE SCAN', 'OCRRO_TEST', 'IDX_OCRRO_ORDERS_DATE', 25154, 73)
+
+================================================================================
+Q1_FULL_SCAN | SQL_ID=4w4hc1x23wbjn
+================================================================================
+(0, 3366263421, 0, 'SELECT STATEMENT', None, None, None, None, 145)
+(0, 3366263421, 1, 'HASH', 'GROUP BY', None, None, 5, 145)
+(0, 3366263421, 2, 'HASH JOIN', None, None, None, 25154, 143)
+(0, 3366263421, 3, 'TABLE ACCESS', 'FULL', 'OCRRO_TEST', 'OCRRO_CUSTOMERS', 2000, 5)
+(0, 3366263421, 4, 'TABLE ACCESS', 'FULL', 'OCRRO_TEST', 'OCRRO_ORDERS', 25154, 138)
+
+================================================================================
+Q2_CBO | SQL_ID=7b41dchhpxf4b
+================================================================================
+(0, 3366263421, 0, 'SELECT STATEMENT', None, None, None, None, 145)
+(0, 3366263421, 1, 'HASH', 'GROUP BY', None, None, 3, 145)
+(0, 3366263421, 2, 'HASH JOIN', None, None, None, 10000, 143)
+(0, 3366263421, 3, 'NESTED LOOPS', None, None, None, 10000, 143)
+(0, 3366263421, 4, 'NESTED LOOPS', None, None, None, None, None)
+(0, 3366263421, 5, 'STATISTICS COLLECTOR', None, None, None, None, None)
+(0, 3366263421, 6, 'TABLE ACCESS', 'FULL', 'OCRRO_TEST', 'OCRRO_CUSTOMERS', 400, 5)
+(0, 3366263421, 7, 'INDEX', 'RANGE SCAN', 'OCRRO_TEST', 'IDX_OCRRO_ORDERS_CUSTOMER', None, None)
+(0, 3366263421, 8, 'TABLE ACCESS', 'BY INDEX ROWID', 'OCRRO_TEST', 'OCRRO_ORDERS', 25, 138)
+(0, 3366263421, 9, 'TABLE ACCESS', 'FULL', 'OCRRO_TEST', 'OCRRO_ORDERS', 50000, 138)
+
+================================================================================
+Q2_NESTED_LOOP | SQL_ID=7j93bxvupbqwy
+================================================================================
+(0, 4293507960, 0, 'SELECT STATEMENT', None, None, None, None, 20416)
+(0, 4293507960, 1, 'HASH', 'GROUP BY', None, None, 3, 20416)
+(0, 4293507960, 2, 'NESTED LOOPS', None, None, None, 10000, 20415)
+(0, 4293507960, 3, 'NESTED LOOPS', None, None, None, 20000, 20415)
+(0, 4293507960, 4, 'TABLE ACCESS', 'FULL', 'OCRRO_TEST', 'OCRRO_CUSTOMERS', 400, 5)
+(0, 4293507960, 5, 'INDEX', 'RANGE SCAN', 'OCRRO_TEST', 'IDX_OCRRO_ORDERS_CUSTOMER', 50, 1)
+(0, 4293507960, 6, 'TABLE ACCESS', 'BY INDEX ROWID', 'OCRRO_TEST', 'OCRRO_ORDERS', 25, 51)
+
+================================================================================
+Q2_HASH_JOIN | SQL_ID=cr2czxy24n54y
+================================================================================
+(0, 3366263421, 0, 'SELECT STATEMENT', None, None, None, None, 145)
+(0, 3366263421, 1, 'HASH', 'GROUP BY', None, None, 3, 145)
+(0, 3366263421, 2, 'HASH JOIN', None, None, None, 10000, 143)
+(0, 3366263421, 3, 'TABLE ACCESS', 'FULL', 'OCRRO_TEST', 'OCRRO_CUSTOMERS', 400, 5)
+(0, 3366263421, 4, 'TABLE ACCESS', 'FULL', 'OCRRO_TEST', 'OCRRO_ORDERS', 50000, 138)
